@@ -1,0 +1,86 @@
+# Conda environment for "RAG with Python Cookbook" (all notebooks except ch08.6 - see note below)
+# Create:   conda env create -f environment.yml
+# Activate: conda activate rag-cookbook
+# Kernel:   python -m ipykernel install --user --name rag-cookbook
+#
+# Python 3.11 is used on purpose:
+#   - the repo's own notebooks were run on 3.13, but its pins (numpy 2.3.1, ipython 9.3) need >= 3.11
+#   - 3.11 has prebuilt wheels for faiss, torch, chromadb, unstructured, psycopg2
+#   - your current 3.10 is too old for those pins
+name: rag_cookbook
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - notebook
+  - ipykernel
+  # --- compiled / system-level packages: install with conda ---
+  - numpy>=2.0
+  - pandas>=2.2
+  - scikit-learn>=1.6
+  - matplotlib>=3.10
+  - pyarrow
+  - pillow>=11.2,<12      # moviepy 2.2.1 needs pillow < 12
+  - faiss-cpu>=1.9        # ch06 (1.8.0 pin is numpy 1.x only)
+  - psycopg2              # ch03/06/07 (conda build avoids needing pg_config)
+  - poppler               # pdf2image (ch03, ch11)
+  - tesseract             # pytesseract OCR (ch03)
+  - libmagic              # python-magic (unstructured)
+  - python-magic
+  - ffmpeg                # moviepy (ch03)
+  - nodejs                # ch08.7: npx @playwright/mcp
+  # --- pure-python packages: install with pip ---
+  - pip:
+      # LLM clients
+      - openai>=1.93
+      - anthropic
+      - google-generativeai
+      - python-dotenv
+      - httpx
+      - requests
+      - pydantic>=2.11
+      - tiktoken
+      # loading data (ch03)
+      - PyPDF2==3.0.1
+      - python-docx
+      - openpyxl
+      - pdfminer.six
+      - pdf2image
+      - pytesseract
+      - moviepy>=2.2.1
+      - pi-heif
+      - sqlalchemy>=2.0
+      - "unstructured[pdf]>=0.18.18"
+      - unstructured-inference
+      - unstructured_pytesseract
+      # chunking / embeddings / retrieval (ch04-ch07)
+      - nltk
+      - langchain>=0.3.25,<0.4
+      - langchain-core<0.4
+      - langchain-openai>=0.3.21,<0.4
+      - langchain-experimental>=0.3.4,<0.4
+      - langchain-text-splitters<0.4
+      - sentence-transformers>=4.1.0
+      - transformers
+      - torch
+      - rank-bm25
+      - chromadb>=1.0.15
+      # agents (ch08)
+      - langgraph
+      - geopy
+      # graph rag (ch09)
+      - neo4j>=5.0
+      # evaluation (ch10)
+      - huggingface_hub
+      - fsspec
+      # apps (ch11)
+      - streamlit>=1.46
+      - plotly
+      - vanna
+      - nbformat>=4.2
+
+# NOTE ch08.6 (OpenAI Agents SDK) is not in this file: it installs openai-agents==0.9.2, which may
+# need a newer openai than langchain-openai 0.3.x allows. Use a small separate env for it:
+#   conda create -n rag-agents python=3.11 -y && conda activate rag-agents
+#   python -m pip install openai-agents==0.9.2 chromadb python-dotenv ipykernel

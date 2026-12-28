@@ -1,0 +1,21 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: postgres_with_pg_vector
+    restart : always
+    environment:
+      POSTGRES_USER: rag_user
+      POSTGRES_PASSWORD:  rag_cookbook_user_pw
+      POSTGRES_DB : rag_cookbook
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rag_user -d rag_cookbook"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:
